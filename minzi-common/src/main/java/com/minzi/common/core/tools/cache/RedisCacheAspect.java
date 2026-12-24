@@ -11,8 +11,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Resource;
+import java.time.Duration;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 
 @Component
 @Aspect
@@ -62,7 +62,7 @@ public class RedisCacheAspect {
         String cacheValue = stringRedisTemplate.opsForValue().get(key);
         if (cacheValue != null) {
             // 命中缓存 -> 续期
-            stringRedisTemplate.expire(key, ttl, TimeUnit.SECONDS);
+            stringRedisTemplate.expire(key, Duration.ofSeconds(ttl));
 
             // 方法返回类型
             Class<?> returnType = ((org.aspectj.lang.reflect.MethodSignature) pjp.getSignature()).getReturnType();
@@ -74,7 +74,7 @@ public class RedisCacheAspect {
 
         // 7. 写入缓存
         if (result != null) {
-            stringRedisTemplate.opsForValue().set(key, JSON.toJSONString(result), ttl, TimeUnit.SECONDS);
+            stringRedisTemplate.opsForValue().set(key, JSON.toJSONString(result), Duration.ofSeconds(ttl));
         }
 
         return result;

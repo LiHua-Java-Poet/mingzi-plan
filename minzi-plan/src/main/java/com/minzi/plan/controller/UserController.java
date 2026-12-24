@@ -28,10 +28,10 @@ import jakarta.servlet.http.HttpSession;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.concurrent.TimeUnit;
 @RestController
 @RequestMapping("/app/user")
 @Tag(name = "用户管理")
@@ -124,7 +124,7 @@ public class UserController {
         String code = generateCode(CODE_LEN);
         //存一次redis
         ValueOperations<String, Object> redis = redisTemplate.opsForValue();
-        redis.set("timeToken_" + timeToken, code, 5, TimeUnit.MINUTES);
+        redis.set("timeToken_" + timeToken, code, Duration.ofMinutes(5));
         // 2. 保存验证码（后续校验用）
         session.setAttribute("CAPTCHA_CODE", code);
         // 3. 创建图片

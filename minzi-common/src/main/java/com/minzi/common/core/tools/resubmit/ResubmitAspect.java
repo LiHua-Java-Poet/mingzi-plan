@@ -1,31 +1,31 @@
 package com.minzi.common.core.tools.resubmit;
 
 import com.minzi.common.core.query.R;
+import jakarta.annotation.Resource;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.redisson.api.RLock;
-import org.redisson.api.RedissonClient;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
+import java.util.UUID;
 
 @Aspect
 @Component
 public class ResubmitAspect {
 
-    @Resource
-    private RedisTemplate<String, String> stringRedisTemplate;
+    private static final Duration LOCK_WAIT = Duration.ofSeconds(3);
+    private static final Duration LOCK_TTL = Duration.ofSeconds(10);
+    private static final long RETRY_INTERVAL_MILLIS = 50L;
 
     @Resource
-    private RedissonClient redissonClient;
+    private RedisTemplate<String, String> stringRedisTemplate;
 
     @Pointcut("@annotation(com.minzi.common.core.tools.resubmit.Resubmit)")
     public void autoFillPointCut() {
@@ -39,17 +39,13 @@ public class ResubmitAspect {
 
         Object[] args = joinPoint.getArgs();
         Object targetArg = null;
-
         for (Object arg : args) {
             if (voClass.isInstance(arg)) {
                 targetArg = arg;
                 break;
             }
         }
-
-        if (targetArg == null) {
-            return joinPoint.proceed();
-        }
+        if (targetArg == null) return joinPoint.proceed();
 
         Field nameField;
         try {
@@ -57,36 +53,45 @@ public class ResubmitAspect {
         } catch (NoSuchFieldException e) {
             return joinPoint.proceed();
         }
-
         nameField.setAccessible(true);
         Object uniqueCode = nameField.get(targetArg);
-
         R.dataParamsAssert(uniqueCode == null, "校验码不能为空");
 
         String codeStr = uniqueCode.toString();
-        RLock lock = redissonClient.getLock("resubmit:lock:" + codeStr);
-
-        boolean locked = false;
+        String lockKey = "resubmit:lock:" + codeStr;
+        String lockValue = UUID.randomUUID().toString();
+        // 使用 Redis SET NX EX 原子加锁，等待时间、租约时间和原实现保持一致。
+        boolean locked = acquireLock(lockKey, lockValue);
+        R.dataParamsAssert(!locked, "操作过于频繁，请稍后再试");
         try {
-            // 尝试加锁，最多等待3秒，锁定10秒后自动释放
-            locked = lock.tryLock(3, 10, TimeUnit.SECONDS);
-            R.dataParamsAssert(!locked, "操作过于频繁，请稍后再试");
-
-            // 加锁后判断 Redis 中是否已有该值
             ValueOperations<String, String> valueOperations = stringRedisTemplate.opsForValue();
             String value = valueOperations.get(codeStr);
-
             stringRedisTemplate.delete(codeStr);
-
             R.dataParamsAssert(value == null, "请不要重复提交");
-
             return joinPoint.proceed();
         } finally {
-            // 确保加锁成功时才释放锁
-            if (locked && lock.isHeldByCurrentThread()) {
-                lock.unlock();
-            }
+            releaseLock(lockKey, lockValue);
         }
     }
-}
 
+    private boolean acquireLock(String lockKey, String lockValue) {
+        long deadline = System.nanoTime() + LOCK_WAIT.toNanos();
+        do {
+            Boolean acquired = stringRedisTemplate.opsForValue().setIfAbsent(lockKey, lockValue, LOCK_TTL);
+            if (Boolean.TRUE.equals(acquired)) return true;
+            try {
+                Thread.sleep(RETRY_INTERVAL_MILLIS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        } while (System.nanoTime() < deadline);
+        return false;
+    }
+
+    private void releaseLock(String lockKey, String lockValue) {
+        // 只释放本次请求持有的锁，避免锁过期后误删其他请求的锁。
+        String currentValue = stringRedisTemplate.opsForValue().get(lockKey);
+        if (lockValue.equals(currentValue)) stringRedisTemplate.delete(lockKey);
+    }
+}

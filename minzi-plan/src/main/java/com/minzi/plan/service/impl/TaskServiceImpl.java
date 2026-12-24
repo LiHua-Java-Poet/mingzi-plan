@@ -39,8 +39,8 @@ import org.springframework.util.StringUtils;
 
 import jakarta.annotation.Resource;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Log
@@ -278,10 +278,9 @@ public class TaskServiceImpl extends ServiceImpl<TaskDao, TaskEntity> implements
         String oldShareCode = valueOperations.get("taskShare_" + id);
         if (!StringUtils.isEmpty(oldShareCode)) return oldShareCode;
         String shareCode = generateRandomCode(24);
-        long expireTime = 24;
-        TimeUnit unit = TimeUnit.HOURS;
-        valueOperations.set(shareCode, id + "", expireTime, unit);
-        valueOperations.set("taskShare_" + id, shareCode, expireTime, unit);
+        Duration expireTime = Duration.ofHours(24);
+        valueOperations.set(shareCode, id + "", expireTime);
+        valueOperations.set("taskShare_" + id, shareCode, expireTime);
         return shareCode;
     }
 

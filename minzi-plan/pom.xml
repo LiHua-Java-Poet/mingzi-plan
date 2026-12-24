@@ -73,6 +73,12 @@
             <groupId>org.apache.shardingsphere</groupId>
             <artifactId>shardingsphere-jdbc</artifactId>
             <version>${shardingsphere.version}</version>
+            <!--
+                Calcite/Avatica 是 ShardingSphere 启动时所需依赖，不能排除。
+                Avatica 的 org.apache.calcite.avatica.util.TimeUnit 与 JDK 的
+                java.util.concurrent.TimeUnit 同名但包名不同；业务代码改用 Duration，
+                避免旧版 IDEA 索引 JDK 21 的 TimeUnit 类异常时干扰源码分析。
+            -->
         </dependency>
         <!-- ShardingSphere 5.5.x 改为按需引入插件，不再由 JDBC 聚合包传递这些运行时模块。 -->
         <dependency>

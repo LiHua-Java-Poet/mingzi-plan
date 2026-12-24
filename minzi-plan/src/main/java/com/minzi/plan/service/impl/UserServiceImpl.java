@@ -49,8 +49,8 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static com.minzi.common.utils.MD5Utils.MD5Upper;
@@ -257,7 +257,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
         map.put("loginTime", loginTime);
         map.put("type", userEntity.getType());
         hashOps.putAll(token, map);
-        redisTemplate.expire(token, 24, TimeUnit.HOURS);
+        redisTemplate.expire(token, Duration.ofHours(24));
 
         UserLoginTo to = new UserLoginTo();
         EntityUtils.copySameFields(userEntity, to);
