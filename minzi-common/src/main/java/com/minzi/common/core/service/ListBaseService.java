@@ -2,7 +2,7 @@ package com.minzi.common.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.minzi.common.core.query.PageUtils;
 import com.minzi.common.core.query.Query;
 

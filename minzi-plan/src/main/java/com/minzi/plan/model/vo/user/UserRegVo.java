@@ -1,25 +1,16 @@
 package com.minzi.plan.model.vo.user;
-
-import io.swagger.annotations.ApiModelProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-
-
 @Data
 public class UserRegVo {
-
-    @ApiModelProperty("用户名")
+    @Schema(description = "用户名")
     private String userName;
-
-    @ApiModelProperty("账号")
+    @Schema(description = "账号")
     private String account;
-
-    @ApiModelProperty("账号")
+    @Schema(description = "账号")
     private String name;
-
-    @ApiModelProperty("密码")
+    @Schema(description = "密码")
     private String password;
-
-    @ApiModelProperty("手机号")
+    @Schema(description = "手机号")
     private String phone;
-
 }

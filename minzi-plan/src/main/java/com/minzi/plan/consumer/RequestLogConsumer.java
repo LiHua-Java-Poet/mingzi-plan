@@ -6,7 +6,7 @@ import com.minzi.plan.model.entity.RequestLogEntity;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 @Service
 public class RequestLogConsumer {

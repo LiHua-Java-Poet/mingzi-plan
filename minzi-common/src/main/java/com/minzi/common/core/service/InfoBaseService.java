@@ -1,7 +1,7 @@
 package com.minzi.common.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.spring.service.IService;
 import com.minzi.common.core.query.R;
 
 import java.util.Map;

@@ -7,12 +7,12 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
-import org.springframework.core.LocalVariableTableParameterNameDiscoverer;
+import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.stereotype.Component;
 
 import org.aspectj.lang.reflect.MethodSignature;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.lang.reflect.Method;
 
 @Component
@@ -22,7 +22,7 @@ public class DistributedLockAspect {
     @Resource
     private RedissonClient redissonClient;
 
-    private final LocalVariableTableParameterNameDiscoverer discoverer = new LocalVariableTableParameterNameDiscoverer();
+    private final DefaultParameterNameDiscoverer discoverer = new DefaultParameterNameDiscoverer();
 
     @Pointcut("@annotation(com.minzi.common.core.tools.lock.DistributedLock)")//如果不加@annotation,那么拦截mapper包下所有的方法,加了就拦截这个包下的加了这个注解的方法
     public void autoFillPointCut(){}

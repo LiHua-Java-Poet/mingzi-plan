@@ -3,7 +3,7 @@ package com.minzi.common.core.tools;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 
 @Component

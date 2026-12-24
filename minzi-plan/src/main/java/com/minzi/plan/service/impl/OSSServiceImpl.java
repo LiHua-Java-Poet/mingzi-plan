@@ -9,6 +9,8 @@ import com.aliyun.oss.common.auth.DefaultCredentialProvider;
 import com.aliyun.oss.common.comm.SignVersion;
 import com.aliyun.oss.model.PutObjectRequest;
 import com.aliyun.oss.model.PutObjectResult;
+import com.minzi.common.core.query.R;
+import com.minzi.common.exception.BaseRuntimeException;
 import com.minzi.common.utils.DateUtils;
 import com.minzi.common.utils.StringUtils;
 import com.minzi.plan.common.SysConfigContext;
@@ -17,13 +19,17 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.io.InputStream;
+import java.util.Locale;
+import java.util.UUID;
 
 
 @Slf4j
 @Service
 public class OSSServiceImpl implements OSSService {
+
+    private static final long MAX_FILE_SIZE = 50L * 1024 * 1024;
 
     @Resource
     private SysConfigContext sysConfigContext;
@@ -31,6 +37,9 @@ public class OSSServiceImpl implements OSSService {
 
     @Override
     public String uploadFile(MultipartFile file) {
+        R.dataParamsAssert(file == null || file.isEmpty(), "上传文件不能为空");
+        R.dataParamsAssert(file.getSize() > MAX_FILE_SIZE, "上传文件不能超过 50MB");
+
         // Endpoint以华东1（杭州）为例，其它Region请按实际情况填写。
         String endpoint = "https://oss-cn-guangzhou.aliyuncs.com";
 
@@ -45,7 +54,10 @@ public class OSSServiceImpl implements OSSService {
         String bucketName = "guliwangpan";
 
         // 填写Object完整路径，完整路径中不能包含Bucket名称，例如exampledir/exampleobject.txt。
-        String objectName = DateUtils.currentDate() + "/" + System.currentTimeMillis() + "." + StringUtils.getFileExtension(file.getOriginalFilename());
+        String extension = StringUtils.getFileExtension(file.getOriginalFilename()).toLowerCase(Locale.ROOT);
+        if (!extension.matches("^[a-z0-9]{1,10}$")) extension = "bin";
+        // 使用 UUID 避免同一毫秒内多次上传互相覆盖。
+        String objectName = DateUtils.currentDate() + "/" + UUID.randomUUID().toString().replace("-", "") + "." + extension;
 
         // 填写Bucket所在地域。以华东1（杭州）为例，Region填写为cn-hangzhou。
         String region = "cn-guangzhou";
@@ -60,28 +72,24 @@ public class OSSServiceImpl implements OSSService {
                 .region(region)
                 .build();
 
-        try {
-            InputStream inputStream = file.getInputStream();
+        try (InputStream inputStream = file.getInputStream()) {
             // 创建PutObjectRequest对象。
             PutObjectRequest putObjectRequest = new PutObjectRequest(bucketName, objectName, inputStream);
             // 创建PutObject请求。
             PutObjectResult result = ossClient.putObject(putObjectRequest);
             log.info("文件上传成功：" + result.getETag());
+            return "https://guliwangpan.oss-cn-guangzhou.aliyuncs.com/" + objectName;
         } catch (OSSException oe) {
-            log.info("Caught an OSSException, which means your request made it to OSS, "
-                    + "but was rejected with an error response for some reason.");
-            log.info("Error Message:" + oe.getErrorMessage());
-            log.info("Error Code:" + oe.getErrorCode());
-            log.info("Request ID:" + oe.getRequestId());
-            log.info("Host ID:" + oe.getHostId());
+            log.error("OSS 拒绝上传请求，errorCode={}，requestId={}", oe.getErrorCode(), oe.getRequestId(), oe);
+            throw new BaseRuntimeException("文件上传失败，请稍后重试", oe);
         } catch (Exception e) {
-            log.info("上传文件时发生异常：" + e.getMessage());
+            log.error("上传文件到 OSS 时发生异常", e);
+            throw new BaseRuntimeException("文件上传失败，请稍后重试", e);
         } finally {
             if (ossClient != null) {
                 ossClient.shutdown();
             }
         }
-        return "https://guliwangpan.oss-cn-guangzhou.aliyuncs.com/" + objectName;
     }
 
 }

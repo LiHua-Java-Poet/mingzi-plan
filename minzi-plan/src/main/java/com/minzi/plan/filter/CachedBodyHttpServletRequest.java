@@ -1,15 +1,15 @@
 package com.minzi.plan.filter;
 
-import javax.servlet.ReadListener;
-import javax.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 
-import javax.servlet.ServletInputStream;
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.*;
 
-import javax.servlet.ServletInputStream;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -29,7 +29,9 @@ public class CachedBodyHttpServletRequest extends HttpServletRequestWrapper {
             while ((read = reader.read(buf)) != -1) {
                 writer.write(buf, 0, read);
             }
-            this.body = writer.getBuffer().toString().getBytes();
+            // HTTP JSON 请求体使用 UTF-8；不能按服务器默认编码（Windows 下通常是 GBK）回写，
+            // 否则中文字符会被重新编码，Controller 反序列化时出现 Invalid UTF-8。
+            this.body = writer.getBuffer().toString().getBytes(StandardCharsets.UTF_8);
         }
     }
     public String getBody(){
@@ -60,6 +62,6 @@ public class CachedBodyHttpServletRequest extends HttpServletRequestWrapper {
     }
     @Override
     public BufferedReader getReader() {
-        return new BufferedReader(new InputStreamReader(this.getInputStream()));
+        return new BufferedReader(new InputStreamReader(this.getInputStream(), StandardCharsets.UTF_8));
     }
 }

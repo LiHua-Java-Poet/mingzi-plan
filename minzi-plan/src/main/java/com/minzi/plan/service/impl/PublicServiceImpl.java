@@ -10,7 +10,7 @@ import com.minzi.plan.service.PublicService;
 import com.minzi.plan.service.TaskService;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 
 @Service

@@ -3,7 +3,7 @@ package com.minzi.plan.service.impl;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.minzi.common.core.map.LambdaHashMap;
 import com.minzi.common.core.tools.EntityAct;
 import com.minzi.common.utils.DateUtils;
@@ -26,7 +26,7 @@ import com.minzi.plan.service.SysDictClassifyService;
 import com.minzi.plan.service.SysDictService;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;

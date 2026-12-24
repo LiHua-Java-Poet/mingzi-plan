@@ -1,15 +1,16 @@
 package com.minzi.plan.config;
 
-import com.baomidou.mybatisplus.annotation.DbType;
-import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.EnableAspectJAutoProxy;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
+import org.redisson.Redisson;
+import org.redisson.api.RedissonClient;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -22,11 +23,27 @@ import java.util.Map;
 @Configuration
 @EnableScheduling
 public class Config {
+
+    @Bean(destroyMethod = "shutdown")
+    public RedissonClient redissonClient(@Value("${spring.data.redis.host}") String host,
+                                         @Value("${spring.data.redis.port}") int port,
+                                         @Value("${spring.data.redis.password:}") String password,
+                                         @Value("${spring.data.redis.database:0}") int database) {
+        // 不引入 Redisson Spring Boot Starter，避免它与自定义的 RedisTemplate 序列化器冲突。
+        org.redisson.config.Config redissonConfig = new org.redisson.config.Config();
+        org.redisson.config.SingleServerConfig server = redissonConfig.useSingleServer()
+                .setAddress("redis://" + host + ":" + port)
+                .setDatabase(database);
+        if (password != null && !password.isEmpty()) server.setPassword(password);
+        return Redisson.create(redissonConfig);
+    }
+
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true); // 允许携带凭证
-        config.addAllowedOrigin("*"); // 允许所有域名访问
+        // Spring Framework 6 不允许 allowCredentials=true 与 allowedOrigins="*" 同时使用。
+        config.addAllowedOriginPattern("*"); // 允许所有域名访问
         config.addAllowedHeader("*"); // 允许所有请求头
         config.addAllowedMethod("*"); // 允许所有 HTTP 方法
         config.addExposedHeader("*"); // 允许客户端访问所有响应头
@@ -57,8 +74,8 @@ public class Config {
     }
 
     @Bean
-    public RedisTemplate<String, String> stringRedisTemplate(RedisConnectionFactory factory) {
-        RedisTemplate<String, String> template = new RedisTemplate<>();
+    public StringRedisTemplate stringRedisTemplate(RedisConnectionFactory factory) {
+        StringRedisTemplate template = new StringRedisTemplate();
         template.setConnectionFactory(factory);
 
         StringRedisSerializer stringSerializer =
@@ -71,15 +88,6 @@ public class Config {
 
         template.afterPropertiesSet();
         return template;
-    }
-
-
-    @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor() {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        // 添加分页插件
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL)); // 根据数据库类型调整
-        return interceptor;
     }
 
 }

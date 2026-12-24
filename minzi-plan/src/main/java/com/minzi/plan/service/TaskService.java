@@ -51,4 +51,11 @@ public interface TaskService extends BaseService<TaskEntity, TaskListTo, TaskInf
      * @return
      */
     TaskInfoTo shareTaskInfo(String code);
+
+    /**
+     * 使用有效分享码更新任务，仅允许修改分享页面展示的可编辑字段。
+     *
+     * @param updateVo 分享编辑内容
+     */
+    void shareUpdate(TaskUpdateVo updateVo);
 }

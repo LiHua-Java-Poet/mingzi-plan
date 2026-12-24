@@ -1,51 +1,29 @@
 package com.minzi.plan.config;
 
-import io.swagger.annotations.ApiOperation;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
-import springfox.documentation.builders.*;
-import springfox.documentation.service.*;
-import springfox.documentation.spi.DocumentationType;
-import springfox.documentation.spi.service.contexts.SecurityContext;
-import springfox.documentation.spring.web.plugins.Docket;
-import springfox.documentation.schema.ModelRef;
 
-import java.util.*;
-
-import static javax.accessibility.AccessibleRole.HEADER;
-
+/**
+ * Spring Boot 3 使用 Jakarta 版 Knife4j / SpringDoc OpenAPI 3。
+ */
 @Configuration
 public class Knife4jConfiguration {
 
-
     @Bean
-    public Docket api() {
-        // 配置全局参数
-        RequestParameter tokenHeader = new RequestParameterBuilder()
-                .name("token")
-                .description("认证token")
-                .in("header")
-                .required(true)
-                .build();
-        return new Docket(DocumentationType.OAS_30)
-                .apiInfo(apiInfo())
-                .select()
-                .apis(RequestHandlerSelectors.basePackage("com.minzi.plan.controller")) // 替换为你的包路径
-                .paths(PathSelectors.any())
-                .build().ignoredParameterTypes(Map.class)
-                .globalRequestParameters(Arrays.asList(tokenHeader));
+    public OpenAPI planOpenAPI() {
+        return new OpenAPI()
+                .info(new Info()
+                        .title("今天你自律了吗")
+                        .description("计划、任务、文档与个人管理系统接口")
+                        .version("1.0"))
+                .components(new Components().addSecuritySchemes("token",
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.APIKEY)
+                                .in(SecurityScheme.In.HEADER)
+                                .name("Token")));
     }
-
-    private ApiInfo apiInfo() {
-        return new ApiInfoBuilder()
-                .title("今天你自律了吗")
-                .description("Knife4j 集成示例")
-                .version("1.0")
-                .build();
-    }
-
-
-
-
 }

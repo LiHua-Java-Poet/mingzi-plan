@@ -10,7 +10,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
@@ -83,11 +83,11 @@ public class RedisCacheAspect {
     /**
      * 清除缓存
      */
-    @After("@annotation(cacheable)")
-    public void doCacheClean(CacheClean cacheable) {
+    @After("@annotation(cacheClean)")
+    public void doCacheClean(CacheClean cacheClean) {
         // 1. 获取注解参数
-        String business = cacheable.business();
-        boolean needUserId = cacheable.userId();
+        String business = cacheClean.business();
+        boolean needUserId = cacheClean.userId();
 
         // 2. 拼接 key 前缀
         StringBuilder keyBuilder = new StringBuilder();

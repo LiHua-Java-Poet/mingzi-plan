@@ -1,6 +1,5 @@
 package com.minzi.common.utils;
 
-import com.baomidou.mybatisplus.extension.api.R;
 import com.minzi.common.exception.BaseRuntimeException;
 
 import java.lang.invoke.SerializedLambda;

@@ -1,51 +1,26 @@
 server:
   port: 8901
+
 mybatis-plus:
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+
 spring:
-  main:
-    allow-bean-definition-overriding: true
-  shardingsphere:
-    datasource:
-      names: db0,db1
-      db0:
-        type: com.alibaba.druid.pool.DruidDataSource
-        driver-class-name: com.mysql.cj.jdbc.Driver
-        url: jdbc:mysql://36.150.237.20:3306/tip?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
-        username: zm
-        password: 123456
-      db1:
-        type: com.alibaba.druid.pool.DruidDataSource
-        driver-class-name: com.mysql.cj.jdbc.Driver
-        url: jdbc:mysql://36.150.237.20:3306/tip_log?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
-        username: zm
-        password: 123456
-    rules:
-      sharding:
-        tables:
-          request_log:  # 配置 request_log 表的路由规则
-            actual-data-nodes: db1.request_log # 所有操作都路由到 db1 的 tip_log 表
-        default-database-strategy:  # 默认数据库路由规则
-          standard:
-            sharding-column: id
-            sharding-algorithm-name: default-db-algorithm
-        sharding-algorithms:
-          default-db-algorithm:
-            type: INLINE
-            props:
-              algorithm-expression: db0
-    props:
-      sql-show: true
-  resources:
-    static-locations: classpath:/static/
   application:
-    name: 'plan'
-  redis:
-    host: 36.150.237.20
-    port: 6379
-    password: redis123
-    database: 0
+    name: plan
+  main:
+    # 旧业务服务通过自注入代理和 TaskService <-> PlanService 协作，Boot 3 需显式允许循环引用。
+    allow-circular-references: true
+  datasource:
+    # ShardingSphere 5.5 起使用原生 JDBC Driver 接入，分库规则放在独立的 YAML 配置中。
+    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+    url: jdbc:shardingsphere:classpath:application-sharding.yaml
+  data:
+    redis:
+      host: 36.150.237.20
+      port: 6379
+      password: redis123
+      database: 0
   rabbitmq:
     host: 36.150.237.20
     port: 5672
@@ -56,6 +31,9 @@ spring:
       max-file-size: 50MB
       max-request-size: 50MB
       enabled: true
+  resources:
+    static-locations: classpath:/static/
+
 minio:
   endpoint: http://112.74.191.203:9000
   accesskey: minioadmin
@@ -63,26 +41,13 @@ minio:
 
 filter:
   passage: "/app/user/login,/app/user/reg,/app/user/image,/app/task/shareTaskInfo,/app/sysDict/list,/app/task/shareUpdate,/app/task/getUniqueCode"
-#filter:
-#  passage:
-#    - /app/user/login
-#    - /app/user/reg
-#    - /app/user/image
-#    - /app/task/shareTaskInfo
-#    - /app/sysDict/list
-#    - /app/task/shareUpdate
-#    - /app/task/getUniqueCode
 
 window:
   limit: 150
 
 knife4j:
-  enable: true # 启用 Knife4j
-  production: false # 是否为生产环境，生产环境建议设置为 true
+  enable: true
+  production: false
   setting:
+    language: zh_cn
     enableSwaggerModels: true
-springfox:
-  documentation:
-    swagger-ui:
-      enabled: true # 启用 Swagger UI
-

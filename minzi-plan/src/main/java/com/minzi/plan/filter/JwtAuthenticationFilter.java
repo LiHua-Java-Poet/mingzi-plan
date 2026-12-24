@@ -15,12 +15,12 @@ import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpMethod;
 
-import javax.annotation.Priority;
-import javax.annotation.Resource;
-import javax.servlet.*;
-import javax.servlet.annotation.WebFilter;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.annotation.Priority;
+import jakarta.annotation.Resource;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Arrays;
@@ -111,7 +111,7 @@ public class JwtAuthenticationFilter implements Filter {
         entries.get("name");
         entries.get("userName");
         if (entries.isEmpty()) return false;
-        userContext.setUserInfo(entries.get("userName").toString(), entries.get("name").toString(), Long.parseLong(entries.get("id").toString()),Integer.parseInt(entries.get("type").toString()));
+        userContext.setUserInfo(entries.get("name").toString(), entries.get("userName").toString(), Long.parseLong(entries.get("id").toString()),Integer.parseInt(entries.get("type").toString()));
         return !entries.isEmpty();
     }
 

@@ -1,9 +1,12 @@
 package com.minzi.common.utils;
 
 import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 
 public class AppJwtUtil {
@@ -23,15 +26,15 @@ public class AppJwtUtil {
         claimMaps.put("userName",userName);
         long currentTime = System.currentTimeMillis();
         return Jwts.builder()
-                .setId(UUID.randomUUID().toString())
-                .setIssuedAt(new Date(currentTime))  //签发时间
-                .setSubject("system")  //说明
-                .setIssuer("plan") //签发者信息
-                .setAudience("app")  //接收用户
-                .compressWith(CompressionCodecs.GZIP)  //数据压缩方式
-                .signWith(SignatureAlgorithm.HS512, generalKey()) //加密方式
-                .setExpiration(new Date(currentTime + TOKEN_TIME_OUT * 1000))  //过期时间戳
-                .addClaims(claimMaps) //cla信息
+                .id(UUID.randomUUID().toString())
+                .issuedAt(new Date(currentTime))
+                .subject("system")
+                .issuer("plan")
+                .audience().add("app").and()
+                .compressWith(Jwts.ZIP.GZIP)
+                .signWith(generalKey(), Jwts.SIG.HS512)
+                .expiration(new Date(currentTime + TOKEN_TIME_OUT * 1000L))
+                .addClaims(claimMaps)
                 .compact();
     }
 
@@ -42,9 +45,10 @@ public class AppJwtUtil {
      * @return
      */
     public static Jws<Claims> getJws(String token) {
-            return Jwts.parser()
-                    .setSigningKey(generalKey())
-                    .parseClaimsJws(token);
+        return Jwts.parser()
+                .verifyWith(generalKey())
+                .build()
+                .parseSignedClaims(token);
     }
 
     /**
@@ -103,8 +107,14 @@ public class AppJwtUtil {
      * @return
      */
     public static SecretKey generalKey() {
-        byte[] encodedKey = Base64.getEncoder().encode(TOKEN_ENCRY_KEY.getBytes());
-        return new SecretKeySpec(encodedKey, 0, encodedKey.length, "AES");
+        try {
+            // HS512 需要至少 512 bit 的密钥，使用 SHA-512 从固定口令派生稳定密钥。
+            byte[] encodedKey = MessageDigest.getInstance("SHA-512")
+                    .digest(TOKEN_ENCRY_KEY.getBytes(StandardCharsets.UTF_8));
+            return Keys.hmacShaKeyFor(encodedKey);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("当前 JDK 不支持 SHA-512", e);
+        }
     }
 
     public static void main(String[] args) {

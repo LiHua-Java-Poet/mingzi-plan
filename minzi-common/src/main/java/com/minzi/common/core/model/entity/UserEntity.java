@@ -30,6 +30,26 @@ public class UserEntity {
     private String phone;
 
     /**
+     * 邮箱
+     */
+    private String email;
+
+    /**
+     * 性别：0 保密、1 男、2 女
+     */
+    private Integer sex;
+
+    /**
+     * 生日（Unix 秒时间戳）
+     */
+    private Integer birthday;
+
+    /**
+     * 个人简介
+     */
+    private String intro;
+
+    /**
      * 密码
      */
     private String password;
@@ -65,10 +85,14 @@ public class UserEntity {
      */
     private Integer updateTime;
 
+    /**
+     * 最近登录时间（Unix 秒时间戳）
+     */
+    private Integer lastLoginTime;
+
 
     @TableLogic(value = "0", delval = "unix_timestamp()")
     @TableField(select = false)
     private Integer deletedTime;
 
 }
-

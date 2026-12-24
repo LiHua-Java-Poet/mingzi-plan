@@ -1,9 +1,9 @@
 package com.minzi.common.config;
 
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 
-@Configuration
+@AutoConfiguration
 @ComponentScan(basePackages = {"com.minzi.common.core"})
 public class AutoConfig {
 

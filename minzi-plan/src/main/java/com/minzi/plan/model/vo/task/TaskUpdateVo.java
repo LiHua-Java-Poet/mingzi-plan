@@ -75,4 +75,9 @@ public class TaskUpdateVo {
      */
     private String uniqueCode;
 
+    /**
+     * 分享编辑链接携带的分享码，仅 shareUpdate 接口使用。
+     */
+    private String shareCode;
+
 }

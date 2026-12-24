@@ -16,7 +16,23 @@ public class UserLoginTo {
 
     private String phone;
 
+    private String email;
+
+    private Integer sex;
+
+    private Integer birthday;
+
+    private String intro;
+
     private String headImage;
+
+    private Integer status;
+
+    private Integer type;
+
+    private Integer createTime;
+
+    private Integer lastLoginTime;
 
     private String token;
 
