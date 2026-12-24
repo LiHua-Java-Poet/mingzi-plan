@@ -1,4 +1,4 @@
-package com.minzi.plan.model.to.file;
+package com.minzi.plan.model.to.document;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -11,10 +11,9 @@ import java.io.Serializable;
  * @author MinZi
  */
 @Data
-public class FileInfoTo implements Serializable {
+public class DocumentListTo implements Serializable {
 
 	private static final long serialVersionUID = 1L;
-
 
     /**
      * ID

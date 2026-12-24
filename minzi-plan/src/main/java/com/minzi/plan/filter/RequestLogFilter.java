@@ -3,7 +3,6 @@ package com.minzi.plan.filter;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.minzi.common.utils.DateUtils;
-import com.minzi.plan.dao.RequestLogDao;
 import com.minzi.plan.model.entity.RequestLogEntity;
 import lombok.extern.java.Log;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

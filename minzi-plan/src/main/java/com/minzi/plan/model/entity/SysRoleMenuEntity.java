@@ -3,7 +3,6 @@ package com.minzi.plan.model.entity;
 import com.baomidou.mybatisplus.annotation.*;
 import com.minzi.common.annotation.OneToOne;
 import com.minzi.plan.service.SysMenuService;
-import groovy.transform.Field;
 import lombok.Data;
 
 /**

@@ -12,9 +12,17 @@ spring:
     # 旧业务服务通过自注入代理和 TaskService <-> PlanService 协作，Boot 3 需显式允许循环引用。
     allow-circular-references: true
   datasource:
-    # ShardingSphere 5.5 起使用原生 JDBC Driver 接入，分库规则放在独立的 YAML 配置中。
-    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
-    url: jdbc:shardingsphere:classpath:application-sharding.yaml
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://36.150.237.20:3306/tip?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+    username: zm
+    password: 123456
+    hikari:
+      # 当前数据库入口会回收长时间空闲的连接：在入口超时前主动保活并轮换连接。
+      maximum-pool-size: 5
+      minimum-idle: 1
+      idle-timeout: 20000
+      max-lifetime: 45000
+      keepalive-time: 30000
   data:
     redis:
       host: 36.150.237.20
@@ -33,6 +41,32 @@ spring:
       enabled: true
   resources:
     static-locations: classpath:/static/
+  ai:
+    dashscope:
+      api-key: sk-3e825fd1ad5f4cf9a1fb81f25412620d
+      embedding:
+        options:
+          model: text-embedding-v4
+          dimensions: 1536
+    vectorstore:
+      pgvector:
+        # 使用独立的 PostgreSQL JdbcTemplate（见 VectorDatabaseConfig），不会访问 MySQL 主库。
+        # 向量索引类型
+        index-type: HNSW
+        # 距离度量，余弦值
+        distance-type: COSINE_DISTANCE
+        # 向量维度
+        dimensions: 1536
+        # 批量处理大小
+        max-document-batch-size: 9
+        # 启动时补齐扩展、表和 HNSW 索引；已有表不会被删除或重建。
+        initialize-schema: true
+        # 必须保持 false，避免覆盖已有的 vector_store 数据。
+        remove-existing-vector-store-table: false
+        id-type: UUID
+        schema-name: public
+        # 创建的表名
+        table-name: vector_store
 
 minio:
   endpoint: http://112.74.191.203:9000
@@ -44,6 +78,19 @@ filter:
 
 window:
   limit: 150
+
+# 请求日志使用独立的日志库连接池，不影响主业务库事务。
+app:
+  vector-db:
+    jdbc-url: jdbc:postgresql://36.150.237.20:5432/postgres
+    username: vec_user
+    password: zengmin163
+    driver-class-name: org.postgresql.Driver
+  request-log-db:
+    jdbc-url: jdbc:mysql://36.150.237.20:3306/tip_log?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC
+    username: zm
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
 
 knife4j:
   enable: true

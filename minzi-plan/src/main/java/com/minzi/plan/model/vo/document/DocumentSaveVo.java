@@ -1,4 +1,4 @@
-package com.minzi.plan.model.vo.file;
+package com.minzi.plan.model.vo.document;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
@@ -11,7 +11,7 @@ import java.io.Serializable;
  * @author MinZi
  */
 @Data
-public class FileSaveVo implements Serializable {
+public class DocumentSaveVo implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 

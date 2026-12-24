@@ -119,7 +119,7 @@ public class MinioUtils {
                     .build());
             return 1;
         } catch (Exception e) {
-            log.error("向 MinIO 上传分片失败：{}", fileName, e);
+            log.error("向 MinIO 上传分块失败：{}", fileName, e);
             return 0;
         }
     }

@@ -1,19 +1,16 @@
 package com.minzi.plan.model.entity;
 
 
-import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 
 import java.io.Serializable;
 
 @Data
-@TableName("request_log")
 public class RequestLogEntity implements Serializable {
 
     /**
      * 主键
      */
-    @TableId(value = "id", type = IdType.AUTO)
     private Long id; // ID
 
     /**
@@ -74,6 +71,5 @@ public class RequestLogEntity implements Serializable {
     /**
      * 创建时间
      */
-    @TableField(fill = FieldFill.INSERT) // 插入时自动填充
     private Integer createTime; // 创建时间
 }

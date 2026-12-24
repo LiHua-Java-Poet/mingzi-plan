@@ -9,8 +9,8 @@ import lombok.Data;
  * @author MinZi
  */
 @Data
-@TableName("file")
-public class FileEntity {
+@TableName("document")
+public class DocumentEntity {
 
 
     /**

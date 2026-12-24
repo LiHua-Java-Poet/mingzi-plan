@@ -91,7 +91,7 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
     private PlanService planService;
 
     @Resource
-    private FileService fileService;
+    private DocumentService documentService;
 
     @Resource
     private MessageService messageService;
@@ -460,9 +460,9 @@ public class UserServiceImpl extends ServiceImpl<UserDao, UserEntity> implements
                 .eq(TaskEntity::getUserId, user.getId())));
         stat.setPlanCount((long) planService.count(new LambdaQueryWrapper<PlanEntity>()
                 .eq(PlanEntity::getUserId, user.getId())));
-        stat.setDocCount((long) fileService.count(new LambdaQueryWrapper<FileEntity>()
-                .eq(FileEntity::getUserId, user.getId())
-                .eq(FileEntity::getFileType, 1)));
+        stat.setDocCount((long) documentService.count(new LambdaQueryWrapper<DocumentEntity>()
+                .eq(DocumentEntity::getUserId, user.getId())
+                .eq(DocumentEntity::getFileType, 1)));
         stat.setCollectCount((long) messageService.count(new LambdaQueryWrapper<MessageEntity>()
                 .eq(MessageEntity::getUserId, user.getId())));
         return stat;
