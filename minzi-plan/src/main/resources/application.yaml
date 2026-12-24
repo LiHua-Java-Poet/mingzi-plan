@@ -91,6 +91,7 @@ app:
     username: zm
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
+  tempPath: D:\\tempFile
 
 knife4j:
   enable: true
