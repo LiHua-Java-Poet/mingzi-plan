@@ -42,6 +42,6 @@ public class DemoController {
         // 写入磁盘
         file.transferTo(dest);
         List<Document> read = readerFactory.read(dest);
-        return R.ok().setData("");
+        return R.ok().setData(read);
     }
 }
