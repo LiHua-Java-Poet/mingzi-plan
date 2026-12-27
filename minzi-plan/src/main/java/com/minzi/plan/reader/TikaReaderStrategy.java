@@ -35,7 +35,10 @@ public class TikaReaderStrategy implements DocumentReaderStrategy {
 
     @Override
     public List<Document> read(File file) throws IOException {
-        return readByParagraphAndTable(file);
+        List<Document> documents = readByParagraphAndTable(file);
+
+        //将得到的文档进行文档分割
+        return documents;
     }
 
     /**
@@ -152,12 +155,7 @@ public class TikaReaderStrategy implements DocumentReaderStrategy {
                 for (XWPFParagraph paragraph : cell.getParagraphs()) {
                     for (XWPFRun run : paragraph.getRuns()) {
                         for (XWPFPicture picture : run.getEmbeddedPictures()) {
-                            ExtractedImage image = uploadImage(
-                                    picture.getPictureData(),
-                                    sourceFile,
-                                    elementIndex,
-                                    images.size()
-                            );
+                            ExtractedImage image = uploadImage(picture.getPictureData(), sourceFile, elementIndex, images.size());
                             images.add(image);
                         }
                     }

@@ -15,7 +15,10 @@ import com.minzi.common.exception.BaseRuntimeException;
 import com.minzi.common.utils.DateUtils;
 import com.minzi.common.utils.StringUtils;
 import com.minzi.plan.common.SysConfigContext;
+import com.minzi.plan.model.vo.FileMateVo;
+import com.minzi.plan.model.vo.ossFileLog.OssFileLogSaveVo;
 import com.minzi.plan.service.OSSService;
+import com.minzi.plan.service.OssFileLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,6 +50,9 @@ public class OSSServiceImpl implements OSSService {
 
     @Resource
     private SysConfigContext sysConfigContext;
+
+    @Resource
+    private OssFileLogService ossFileLogService;
 
     private volatile OSS ossClient;
 
@@ -88,6 +94,12 @@ public class OSSServiceImpl implements OSSService {
         String originalFilename = file.getOriginalFilename();
         String extension = resolveExtension(originalFilename);
 
+        FileMateVo fileMateVo = new FileMateVo();
+        fileMateVo.setFileName(originalFilename);
+        fileMateVo.setFileType(extension);
+        fileMateVo.setFileSize(file.getSize());
+
+
         String objectName = buildObjectName(extension);
 
         ObjectMetadata metadata = new ObjectMetadata();
@@ -95,7 +107,7 @@ public class OSSServiceImpl implements OSSService {
         metadata.setContentType(resolveContentType(originalFilename, extension));
 
         try (InputStream inputStream = file.getInputStream()) {
-            return putObject(inputStream, objectName, metadata);
+            return putObject(inputStream, objectName, metadata,fileMateVo);
         } catch (IOException e) {
             log.error("读取上传文件失败，fileName={}", originalFilename, e);
             throw new BaseRuntimeException("文件上传失败，请稍后重试", e);
@@ -116,8 +128,13 @@ public class OSSServiceImpl implements OSSService {
         metadata.setContentLength(file.length());
         metadata.setContentType(resolveContentType(originalFilename, extension));
 
+        FileMateVo fileMateVo = new FileMateVo();
+        fileMateVo.setFileName(originalFilename);
+        fileMateVo.setFileType(extension);
+        fileMateVo.setFileSize(file.length());
+
         try (InputStream inputStream = new FileInputStream(file)) {
-            return putObject(inputStream, objectName, metadata);
+            return putObject(inputStream, objectName, metadata, fileMateVo);
         } catch (IOException e) {
             log.error("读取上传文件失败，fileName={}", originalFilename, e);
             throw new BaseRuntimeException("文件上传失败，请稍后重试", e);
@@ -148,8 +165,13 @@ public class OSSServiceImpl implements OSSService {
                         : contentType
         );
 
+        FileMateVo fileMateVo = new FileMateVo();
+        fileMateVo.setFileName(objectName);
+        fileMateVo.setFileType(extension);
+        fileMateVo.setFileSize(bytes.length);
+
         try (ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes)) {
-            return putObject(inputStream, objectName, metadata);
+            return putObject(inputStream, objectName, metadata, fileMateVo);
         } catch (IOException e) {
             log.error("上传字节数组失败，objectName={}", objectName, e);
             throw new BaseRuntimeException("文件上传失败，请稍后重试", e);
@@ -161,7 +183,8 @@ public class OSSServiceImpl implements OSSService {
      */
     private String putObject(InputStream inputStream,
                              String objectName,
-                             ObjectMetadata metadata) {
+                             ObjectMetadata metadata,
+                             FileMateVo fileMateVo) {
         OSS client = getOssClient();
 
         try {
@@ -175,7 +198,10 @@ public class OSSServiceImpl implements OSSService {
             PutObjectResult result = client.putObject(request);
             log.info("文件上传成功，objectName={}，etag={}", objectName, result.getETag());
 
-            return buildAccessUrl(objectName);
+            String accessUrl = buildAccessUrl(objectName);
+            // 保存一次上传记录
+            saveUploadLog(accessUrl, fileMateVo);
+            return accessUrl;
         } catch (OSSException e) {
             log.error(
                     "OSS 拒绝上传请求，objectName={}，errorCode={}，requestId={}",
@@ -188,6 +214,20 @@ public class OSSServiceImpl implements OSSService {
         } catch (Exception e) {
             log.error("上传文件到 OSS 时发生异常，objectName={}", objectName, e);
             throw new BaseRuntimeException("文件上传失败，请稍后重试", e);
+        }
+    }
+
+    /**
+     * 记录一次成功的文件上传，日志写入失败不应影响已经完成的上传。
+     */
+    private void saveUploadLog(String accessUrl, FileMateVo fileMateVo) {
+        try {
+            OssFileLogSaveVo saveVo = new OssFileLogSaveVo();
+            saveVo.setUrl(accessUrl);
+            if (fileMateVo != null) saveVo.setName(fileMateVo.getFileName());
+            ossFileLogService.add(saveVo);
+        } catch (Exception e) {
+            log.error("保存文件上传记录失败，url={}", accessUrl, e);
         }
     }
 
